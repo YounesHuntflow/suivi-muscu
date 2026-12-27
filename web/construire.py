@@ -18,7 +18,8 @@ shutil.copy(R / 'web.js', OUT / 'web.js')
 with open(OUT / 'style.css', 'a') as c: c.write('''
 body{padding-top:env(safe-area-inset-top,0px)}body::before{content:"";position:fixed;z-index:9;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--red)}
 html{-webkit-text-size-adjust:100%}button,label{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-#installer{position:fixed;z-index:30;inset:0;overflow:auto;background:var(--red);color:#fff;padding:calc(40px + env(safe-area-inset-top,0px)) 24px 40px}#installer>div{max-width:480px;margin:auto;display:grid;gap:20px}#installer img{width:96px;height:96px;border-radius:22px}#installer ol{margin:0;padding-left:22px;display:grid;gap:12px;font-size:18px}#installer button{background:#fff;color:#a50d26}#installer button.alt{background:#0003;color:#fff}
+#installer,#porte{position:fixed;z-index:30;inset:0;overflow:auto;background:var(--red);color:#fff;padding:calc(40px + env(safe-area-inset-top,0px)) 24px 40px}#installer>div,#porte>div{max-width:480px;margin:auto;display:grid;gap:20px}#installer img,#porte img{width:96px;height:96px;border-radius:22px}#installer ol{margin:0;padding-left:22px;display:grid;gap:12px;font-size:18px}#installer button,#porte button{background:#fff;color:#a50d26}#installer button.alt{background:#0003;color:#fff}
+#porte{z-index:20}#porte[hidden]{display:none}#porte input{font-size:24px;letter-spacing:4px;text-align:center;text-transform:uppercase;background:#fff;color:#181214;min-height:56px;width:100%;box-sizing:border-box}#porte p{margin:0}#porte label{font-weight:600}
 @media(min-width:900px){#nav{height:100vh}}
 ''')
 (OUT / 'index.html').write_text('''<!DOCTYPE html>
@@ -33,8 +34,11 @@ html{-webkit-text-size-adjust:100%}button,label{-webkit-tap-highlight-color:tran
 <div id="app"><nav id="nav" aria-label="Rubriques"></nav><main id="main"><p class="attente" id="attente">Ouverture…</p></main></div>
 <div id="timer" hidden></div><div id="toast" role="status" hidden></div><dialog id="dlg"></dialog>
 <div id="installer" hidden><div><img src="icones/aigle-192.png" alt=""><h1>Installe l'appli sur ton téléphone</h1><p>Pas besoin de l'App Store. Elle marche ensuite sans internet.</p><ol id="etapes"></ol><button type="button" id="bInstaller" hidden>Installer</button><button type="button" class="alt" id="bNavigateur">Continuer dans le navigateur</button></div></div>
+<form id="porte" hidden><div><img src="icones/aigle-192.png" alt=""><h1>Appli privée</h1><label for="codeAcces">Code d'accès</label><input id="codeAcces" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="20"><p id="errAcces" role="alert"></p><button id="bAcces">Entrer</button><p>Une seule fois par téléphone.</p></div></form>
+<script>window.ACCES = ''' + (R / 'acces.json').read_text() + '''; window.FICHIERS = ''' + json.dumps(js) + ''';</script>
 <script src="web.js"></script>
-''' + '\n'.join(f'<script src="{f}"></script>' for f in js) + '\n</body></html>\n')
+</body></html>
+''')
 (OUT / 'manifest.webmanifest').write_text(json.dumps({'name': 'Suivi muscu', 'short_name': 'Muscu', 'lang': 'fr', 'id': './', 'start_url': './', 'scope': './', 'display': 'standalone', 'background_color': '#c4122f', 'theme_color': '#c4122f', 'icons': [{'src': f'icones/aigle-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png', 'purpose': p} for n in (192, 512) for p in ('any', 'maskable')]}, ensure_ascii=False, indent=1))
 fichiers = sorted(str(p.relative_to(OUT)) for p in OUT.rglob('*') if p.is_file())
 v = hashlib.sha256(b''.join((OUT / f).read_bytes() for f in fichiers)).hexdigest()[:12]

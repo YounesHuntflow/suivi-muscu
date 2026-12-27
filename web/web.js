@@ -20,3 +20,25 @@
     document.getElementById('bNavigateur').onclick = () => { el.hidden = true; try { sessionStorage.setItem('navigateur', '1'); } catch {} };
   }
 }
+
+// Code d'accès commun : l'appli n'est chargée qu'une fois le bon code tapé sur ce téléphone.
+// Barrière pour les curieux seulement : les sources sont publiques. Le code lui-même n'est écrit nulle part ici.
+{
+  const A = window.ACCES, CLE = 'acces-muscu', porte = document.getElementById('porte'), champ = document.getElementById('codeAcces'), err = document.getElementById('errAcces'), b = document.getElementById('bAcces');
+  const charger = () => { porte.hidden = true; window.FICHIERS.forEach(f => { const s = document.createElement('script'); s.src = f; s.async = false; document.body.append(s); }); };
+  const lu = () => { try { return localStorage.getItem(CLE); } catch { return null; } };
+  const calcul = async t => { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(t), 'PBKDF2', false, ['deriveBits']); return [...new Uint8Array(await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: new Uint8Array(A.sel.match(/../g).map(x => parseInt(x, 16))), iterations: A.tours}, k, 256))].map(x => x.toString(16).padStart(2, '0')).join(''); };
+  if (lu() === A.empreinte) charger();
+  else {
+    porte.hidden = false;
+    porte.onsubmit = async e => {
+      e.preventDefault(); const t = champ.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!t || b.disabled) return;
+      b.disabled = true; err.textContent = 'Vérification…';
+      try {
+        if (await calcul(t) === A.empreinte) { try { localStorage.setItem(CLE, A.empreinte); } catch {} err.textContent = ''; charger(); }
+        else { err.textContent = 'Ce code n\'est pas le bon. Vérifie-le et réessaie.'; champ.select(); }
+      } catch { err.textContent = 'Vérification impossible. Ouvre l\'appli avec son adresse en https, dans Safari ou Chrome.'; }
+      b.disabled = false;
+    };
+  }
+}
