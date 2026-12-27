@@ -27,15 +27,15 @@ html{-webkit-text-size-adjust:100%}button,label{-webkit-tap-highlight-color:tran
 <meta name="description" content="Carnet de musculation, repas et arts martiaux."><meta name="robots" content="noindex">
 <meta name="theme-color" content="#c4122f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Muscu"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icones/180.png"><link rel="icon" href="icones/192.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icones/aigle-180.png"><link rel="icon" href="icones/aigle-192.png">
 <link rel="stylesheet" href="polices/polices.css"><link rel="stylesheet" href="style.css">
 </head><body>
 <div id="app"><nav id="nav" aria-label="Rubriques"></nav><main id="main"><p class="attente" id="attente">Ouverture…</p></main></div>
 <div id="timer" hidden></div><div id="toast" role="status" hidden></div><dialog id="dlg"></dialog>
-<div id="installer" hidden><div><img src="icones/192.png" alt=""><h1>Installe l'appli sur ton téléphone</h1><p>Pas besoin de l'App Store. Elle marche ensuite sans internet.</p><ol id="etapes"></ol><button type="button" id="bInstaller" hidden>Installer</button><button type="button" class="alt" id="bNavigateur">Continuer dans le navigateur</button></div></div>
+<div id="installer" hidden><div><img src="icones/aigle-192.png" alt=""><h1>Installe l'appli sur ton téléphone</h1><p>Pas besoin de l'App Store. Elle marche ensuite sans internet.</p><ol id="etapes"></ol><button type="button" id="bInstaller" hidden>Installer</button><button type="button" class="alt" id="bNavigateur">Continuer dans le navigateur</button></div></div>
 <script src="web.js"></script>
 ''' + '\n'.join(f'<script src="{f}"></script>' for f in js) + '\n</body></html>\n')
-(OUT / 'manifest.webmanifest').write_text(json.dumps({'name': 'Suivi muscu', 'short_name': 'Muscu', 'lang': 'fr', 'id': './', 'start_url': './', 'scope': './', 'display': 'standalone', 'background_color': '#c4122f', 'theme_color': '#c4122f', 'icons': [{'src': f'icones/{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png', 'purpose': p} for n in (192, 512) for p in ('any', 'maskable')]}, ensure_ascii=False, indent=1))
+(OUT / 'manifest.webmanifest').write_text(json.dumps({'name': 'Suivi muscu', 'short_name': 'Muscu', 'lang': 'fr', 'id': './', 'start_url': './', 'scope': './', 'display': 'standalone', 'background_color': '#c4122f', 'theme_color': '#c4122f', 'icons': [{'src': f'icones/aigle-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png', 'purpose': p} for n in (192, 512) for p in ('any', 'maskable')]}, ensure_ascii=False, indent=1))
 fichiers = sorted(str(p.relative_to(OUT)) for p in OUT.rglob('*') if p.is_file())
 v = hashlib.sha256(b''.join((OUT / f).read_bytes() for f in fichiers)).hexdigest()[:12]
 (OUT / 'sw.js').write_text(f"const V = 'muscu-{v}', F = {json.dumps(['./'] + fichiers)};\n" + '''self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(F.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting())));
